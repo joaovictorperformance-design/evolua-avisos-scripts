@@ -1,22 +1,29 @@
 
 /*
- * ======================================================
+ * =====================================================
  * EVOLUA EDUCACAO - PLANEJAMENTO 2027
- * LIVE COM LUCIANO NOGUEIRA
- * Data: 03/12/2026 - 15h (Brasilia)
+ * VERSAO 2.0 - 03/12/2026
  *
- * - Imagem cadastrada diretamente no ENTER
+ * CORRECAO:
+ * - Titulo branco com 2027 em dourado
+ * - Protecao contra CSS global do ENTER
+ *
+ * MANTIDO:
+ * - Imagem cadastrada no ENTER
  * - Modal responsivo
- * - Animacoes em HTML/CSS
- * - Contagem regressiva em tempo real
- * - Grupo WhatsApp antes da live
- * - Redirecionamento automatico para Teams
+ * - Animacoes
+ * - Cronometro regressivo
+ * - Grupo de WhatsApp antes das 15h
+ * - Redirecionamento automatico para a live
  * - Apenas um redirecionamento por navegador
- * - Botao de retorno para a live
- * - Preserva o fechamento do modal
- * - Oculta "Nao mostrar novamente"
- * - Nao modifica outros avisos
- * ======================================================
+ * - Botao para voltar a live
+ * - Ocultacao de "Nao mostrar novamente"
+ * - Botao X nativo
+ *
+ * MARCADOR:
+ * <span id="evolua-planejamento-2027"
+ * style="display:none"></span>
+ * =====================================================
  */
 
 (() => {
@@ -41,7 +48,7 @@
 
     start: "2026-12-03T15:00:00-03:00",
 
-    // Horario tecnico previsto para o encerramento.
+    // Horario tecnico previsto de encerramento.
     end: "2026-12-03T17:00:00-03:00",
 
     group:
@@ -72,31 +79,25 @@
     return;
   }
 
-  let initialized = false;
   let redirectedInMemory = false;
   let timer = null;
 
-  // ======================================================
-  // CONTROLE DO REDIRECIONAMENTO
-  // ======================================================
+  // =====================================================
+  // CONTROLE DE REDIRECIONAMENTO
+  // =====================================================
 
   function wasRedirected() {
     if (redirectedInMemory) return true;
 
     try {
       if (
-        localStorage.getItem(CONFIG.storageKey) ===
-        "1"
+        localStorage.getItem(CONFIG.storageKey) === "1"
       ) return true;
-    } catch (error) {
-      // Armazenamento pode estar bloqueado.
-    }
+    } catch (error) {}
 
     try {
       return (
-        sessionStorage.getItem(
-          CONFIG.storageKey
-        ) === "1"
+        sessionStorage.getItem(CONFIG.storageKey) === "1"
       );
     } catch (error) {
       return false;
@@ -128,20 +129,18 @@
 
     if (now < START || now > END) return;
 
-    // Registrar ANTES de sair do ENTER.
     markRedirected();
 
     console.info(
-      "[Planejamento 2027] " +
-      "Redirecionamento automatico iniciado."
+      "[Planejamento 2027] Redirecionando para live."
     );
 
     location.assign(CONFIG.live);
   }
 
-  // ======================================================
+  // =====================================================
   // UTILITARIOS
-  // ======================================================
+  // =====================================================
 
   function setStyles(element, styles) {
     if (!element) return;
@@ -157,7 +156,7 @@
     );
   }
 
-  function create(tag, className, text) {
+  function create(tag, className = "", text) {
     const element = document.createElement(tag);
 
     if (className) {
@@ -180,9 +179,62 @@
       .toLowerCase();
   }
 
-  // ======================================================
-  // OCULTAR BOTAO NATIVO DO ENTER
-  // ======================================================
+  // =====================================================
+  // NOVO: TITULO COM DESTAQUE DOURADO
+  // =====================================================
+
+  function setHeading(heading, prefix, highlight) {
+    if (!heading) return;
+
+    const key = prefix + "|" + highlight;
+
+    if (heading.dataset.ep27HeadingKey === key) {
+      return;
+    }
+
+    const normal = create(
+      "span",
+      "ep27-title-normal",
+      prefix
+    );
+
+    const golden = create(
+      "span",
+      "ep27-title-gold",
+      highlight
+    );
+
+    // O ENTER pode sobrescrever cores de titulos.
+    // Por isso usamos prioridade tambem inline.
+    setStyles(heading, {
+      color: "#ffffff",
+      opacity: "1",
+      visibility: "visible",
+      "text-shadow": "0 2px 8px rgba(0,0,0,.45)"
+    });
+
+    setStyles(normal, {
+      color: "#ffffff",
+      opacity: "1"
+    });
+
+    setStyles(golden, {
+      color: "#ffd54f",
+      opacity: "1"
+    });
+
+    heading.replaceChildren(
+      normal,
+      document.createTextNode(" "),
+      golden
+    );
+
+    heading.dataset.ep27HeadingKey = key;
+  }
+
+  // =====================================================
+  // OCULTAR BOTAO NATIVO
+  // =====================================================
 
   function hideNativeButton(modal) {
     if (!modal) return;
@@ -204,9 +256,8 @@
         text.includes("nao mostrar novamente")
       ) {
         if (
-          element.style.getPropertyValue(
-            "display"
-          ) !== "none"
+          element.style.getPropertyValue("display") !==
+          "none"
         ) {
           setStyles(element, {
             display: "none"
@@ -221,16 +272,14 @@
     });
   }
 
-  // ======================================================
-  // ESTILOS E ANIMACOES
-  // ======================================================
+  // =====================================================
+  // ESTILOS DO AVISO
+  // =====================================================
 
   function injectStyles() {
-    if (
-      document.getElementById(
-        "ep27-styles"
-      )
-    ) return;
+    if (document.getElementById("ep27-styles")) {
+      return;
+    }
 
     const style = document.createElement("style");
 
@@ -290,7 +339,7 @@
 
       .ep27-overline {
         position:relative;
-        color:#ffd54f;
+        color:#ffd54f !important;
         font-size:12px;
         font-weight:800;
         letter-spacing:2px;
@@ -298,17 +347,38 @@
         margin-bottom:8px;
       }
 
-      .ep27-title {
+      /*
+       * CORRECAO PRINCIPAL:
+       * Prioridade sobre estilos globais do ENTER.
+       */
+      .ep27-panel h2.ep27-title {
         position:relative;
+        display:block;
+        margin:0 0 6px;
+        font-family:Arial,Helvetica,sans-serif;
         font-size:clamp(17px,2.1vw,25px);
         font-weight:800;
         line-height:1.3;
-        margin:0 0 6px;
+        text-align:center;
+        color:#ffffff !important;
+        opacity:1 !important;
+        visibility:visible !important;
+        text-shadow:0 2px 8px rgba(0,0,0,.45);
+      }
+
+      .ep27-panel .ep27-title-normal {
+        color:#ffffff !important;
+        opacity:1 !important;
+      }
+
+      .ep27-panel .ep27-title-gold {
+        color:#ffd54f !important;
+        opacity:1 !important;
       }
 
       .ep27-description {
         position:relative;
-        color:#cbdceb;
+        color:#cbdceb !important;
         font-size:clamp(12px,1.2vw,15px);
         line-height:1.4;
         margin:0 0 14px;
@@ -335,7 +405,7 @@
 
       .ep27-number {
         display:block;
-        color:#fff;
+        color:#ffffff !important;
         font-size:clamp(23px,3vw,36px);
         line-height:1.1;
         font-weight:900;
@@ -345,14 +415,14 @@
       .ep27-label {
         display:block;
         margin-top:5px;
-        color:#b4cadd;
+        color:#b4cadd !important;
         font-size:10px;
         letter-spacing:1px;
         text-transform:uppercase;
       }
 
       .ep27-separator {
-        color:#ffd54f;
+        color:#ffd54f !important;
         font-weight:900;
         font-size:25px;
       }
@@ -366,7 +436,7 @@
         margin:15px auto 10px;
         font-size:clamp(20px,3vw,34px);
         font-weight:900;
-        color:#fff;
+        color:#fff !important;
       }
 
       .ep27-dot {
@@ -381,12 +451,12 @@
       .ep27-speaker {
         position:relative;
         margin:10px 0 14px;
-        color:#d6e4f0;
+        color:#d6e4f0 !important;
         font-size:14px;
       }
 
       .ep27-speaker strong {
-        color:#fff;
+        color:#ffffff !important;
       }
 
       .ep27-action {
@@ -424,7 +494,7 @@
       .ep27-note {
         position:relative;
         margin:10px 0 0;
-        color:#9bb9d0;
+        color:#9bb9d0 !important;
         font-size:11px;
       }
 
@@ -432,7 +502,7 @@
         display:none;
         position:relative;
         margin:12px auto;
-        color:#ffd54f;
+        color:#ffd54f !important;
         font-size:19px;
         font-weight:800;
       }
@@ -443,16 +513,24 @@
       }
 
       @keyframes ep27-pulse {
-        0%,100% {opacity:1;transform:scale(1)}
-        50% {opacity:.45;transform:scale(.78)}
+        0%,100% {
+          opacity:1;
+          transform:scale(1);
+        }
+        50% {
+          opacity:.45;
+          transform:scale(.78);
+        }
       }
 
       @keyframes ep27-button {
         0%,100% {
-          box-shadow:0 5px 20px rgba(255,194,32,.20)
+          box-shadow:
+            0 5px 20px rgba(255,194,32,.20);
         }
         50% {
-          box-shadow:0 5px 30px rgba(255,194,32,.48)
+          box-shadow:
+            0 5px 30px rgba(255,194,32,.48);
         }
       }
 
@@ -460,16 +538,20 @@
         .ep27-panel {
           padding:15px 10px;
         }
+
         .ep27-clock {
           gap:4px;
         }
+
         .ep27-unit {
           width:65px;
           padding:9px 2px;
         }
+
         .ep27-separator {
           font-size:18px;
         }
+
         .ep27-action {
           width:100%;
           max-width:350px;
@@ -489,9 +571,9 @@
     document.head.appendChild(style);
   }
 
-  // ======================================================
+  // =====================================================
   // CRONOMETRO
-  // ======================================================
+  // =====================================================
 
   function formatTime(ms) {
     const seconds = Math.max(
@@ -499,33 +581,16 @@
       Math.ceil(ms / 1000)
     );
 
-    const days = Math.floor(
-      seconds / 86400
-    );
-
-    const hours = Math.floor(
-      (seconds % 86400) / 3600
-    );
-
-    const minutes = Math.floor(
-      (seconds % 3600) / 60
-    );
-
-    const secs = seconds % 60;
-
     return {
-      days,
-      hours,
-      minutes,
-      seconds: secs
+      days: Math.floor(seconds / 86400),
+      hours: Math.floor((seconds % 86400) / 3600),
+      minutes: Math.floor((seconds % 3600) / 60),
+      seconds: seconds % 60
     };
   }
 
-  function makeUnit(value, label, id) {
-    const unit = create(
-      "div",
-      "ep27-unit"
-    );
+  function makeUnit(label, id) {
+    const unit = create("div", "ep27-unit");
 
     const number = create(
       "span",
@@ -555,11 +620,11 @@
     clock.dataset.ep27Clock = "1";
 
     clock.append(
-      makeUnit(0, "Horas", "hours"),
+      makeUnit("Horas", "hours"),
       create("span", "ep27-separator", ":"),
-      makeUnit(0, "Minutos", "minutes"),
+      makeUnit("Minutos", "minutes"),
       create("span", "ep27-separator", ":"),
-      makeUnit(0, "Segundos", "seconds")
+      makeUnit("Segundos", "seconds")
     );
 
     const days = create(
@@ -577,9 +642,9 @@
     return group;
   }
 
-  // ======================================================
-  // MONTAGEM DO CONTEUDO
-  // ======================================================
+  // =====================================================
+  // CONSTRUIR PAINEL
+  // =====================================================
 
   function buildPanel() {
     const panel = create(
@@ -595,11 +660,16 @@
 
     const heading = create(
       "h2",
-      "ep27-title",
-      "Sua escola está pronta para 2027?"
+      "ep27-title"
     );
 
     heading.dataset.ep27Heading = "1";
+
+    setHeading(
+      heading,
+      "Sua escola está pronta para",
+      "2027?"
+    );
 
     const description = create(
       "p",
@@ -689,9 +759,9 @@
     return panel;
   }
 
-  // ======================================================
-  // DIMENSIONAMENTO DO MODAL
-  // ======================================================
+  // =====================================================
+  // AJUSTE DO MODAL
+  // =====================================================
 
   function resizeModal(modal) {
     if (
@@ -751,9 +821,9 @@
     });
   }
 
-  // ======================================================
+  // =====================================================
   // ATUALIZACAO DOS ESTADOS
-  // ======================================================
+  // =====================================================
 
   function updateDisplay(modal) {
     if (
@@ -812,11 +882,9 @@
     const now = Date.now();
 
     if (now < START) {
-      // ANTES DO INICIO
+      // ANTES DA LIVE
 
-      const time = formatTime(
-        START - now
-      );
+      const time = formatTime(START - now);
 
       const values = {
         hours: time.hours,
@@ -854,8 +922,11 @@
       live.style.display = "none";
       ending.style.display = "none";
 
-      heading.textContent =
-        "Sua escola está pronta para 2027?";
+      setHeading(
+        heading,
+        "Sua escola está pronta para",
+        "2027?"
+      );
 
       description.textContent =
         "Participe do planejamento estratégico " +
@@ -872,8 +943,7 @@
       return;
     }
 
-    // DEPOIS DO INICIO:
-    // Cronometro desaparece e o CTA muda.
+    // APOS O INICIO
 
     clock.parentElement.style.display = "none";
 
@@ -883,13 +953,16 @@
       "▶ VOLTAR PARA A LIVE";
 
     if (now <= END) {
-      // DURANTE A TRANSMISSAO
+      // LIVE EM ANDAMENTO
 
       live.style.display = "flex";
       ending.style.display = "none";
 
-      heading.textContent =
-        "Planejamento 2027 já começou!";
+      setHeading(
+        heading,
+        "Planejamento",
+        "2027 já começou!"
+      );
 
       description.textContent =
         "Acompanhe Luciano Nogueira " +
@@ -900,13 +973,16 @@
         "e acessar a transmissão novamente.";
 
     } else {
-      // APOS O HORARIO PREVISTO
+      // DEPOIS DO HORARIO PREVISTO
 
       live.style.display = "none";
       ending.style.display = "block";
 
-      heading.textContent =
-        "Planejamento 2027";
+      setHeading(
+        heading,
+        "Planejamento",
+        "2027"
+      );
 
       description.textContent =
         "O horário previsto do encontro terminou.";
@@ -920,27 +996,23 @@
     }
   }
 
-  // ======================================================
+  // =====================================================
   // CONTROLE DO TEMPO
-  // ======================================================
+  // =====================================================
 
   function tick() {
-    const modal = document.querySelector(
+    document.querySelectorAll(
       '.modal[data-ep27-ready="1"]'
-    );
+    ).forEach(updateDisplay);
 
-    if (modal) {
-      updateDisplay(modal);
-    }
-
-    // Funciona mesmo que o parceiro tenha
-    // fechado o aviso e continue no painel.
+    // Funciona mesmo se o aviso estiver fechado,
+    // desde que o script continue carregado.
     openLiveAutomatically();
   }
 
-  // ======================================================
-  // RECONSTRUCAO DO AVISO
-  // ======================================================
+  // =====================================================
+  // INICIALIZACAO DO AVISO
+  // =====================================================
 
   function initialize(marker) {
     if (!marker || !marker.isConnected) {
@@ -965,7 +1037,7 @@
       return true;
     }
 
-    // Imagem original cadastrada no ENTER.
+    // Captura imagem cadastrada no ENTER.
     const originalImage = body.querySelector(
       "img"
     );
@@ -1005,14 +1077,14 @@
 
     root.append(image, panel);
 
-    // Preservar marcador no modal.
     marker.hidden = true;
+
     marker.setAttribute(
       "aria-hidden",
       "true"
     );
 
-    // Substituir apenas o corpo deste aviso.
+    // Reconstroi somente o corpo deste aviso.
     body.replaceChildren(marker, root);
 
     const header = content.querySelector(
@@ -1033,27 +1105,21 @@
     updateDisplay(modal);
 
     if (!timer) {
-      timer = window.setInterval(
-        tick,
-        1000
-      );
+      timer = window.setInterval(tick, 1000);
     }
 
-    // O usuario pode ter acessado
-    // o ENTER depois das 15h.
     openLiveAutomatically();
 
     console.info(
-      "[Planejamento 2027] " +
-      "Aviso interativo inicializado."
+      "[Planejamento 2027] V2 inicializada."
     );
 
     return true;
   }
 
-  // ======================================================
-  // OBSERVAR CARREGAMENTO DINAMICO DO ENTER
-  // ======================================================
+  // =====================================================
+  // OBSERVADOR DO ENTER
+  // =====================================================
 
   function scan() {
     document.querySelectorAll(
@@ -1066,13 +1132,9 @@
   const observer = new MutationObserver(() => {
     scan();
 
-    const modal = document.querySelector(
+    document.querySelectorAll(
       '.modal[data-ep27-ready="1"]'
-    );
-
-    if (modal) {
-      hideNativeButton(modal);
-    }
+    ).forEach(hideNativeButton);
   });
 
   observer.observe(
@@ -1088,13 +1150,10 @@
     CONFIG.observerTimeout
   );
 
-  window.addEventListener(
-    "resize",
-    () => {
-      document.querySelectorAll(
-        '.modal[data-ep27-ready="1"]'
-      ).forEach(resizeModal);
-    }
-  );
+  window.addEventListener("resize", () => {
+    document.querySelectorAll(
+      '.modal[data-ep27-ready="1"]'
+    ).forEach(resizeModal);
+  });
 
 })();
